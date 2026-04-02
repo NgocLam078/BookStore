@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>BookStore</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+
+<body class="bg-blue-50">
+
+<!-- 🔷 HEADER -->
+<header class="bg-blue-600 text-white p-4 flex justify-between items-center">
+  <h1 class="text-2xl font-bold">📚 BookStore</h1>
+
+  <input id="search" placeholder="Tìm sách..."
+    class="w-1/3 px-3 py-2 rounded text-black" />
+
+  <div class="flex gap-3">
+    <button onclick="showLogin()" class="bg-white text-blue-600 px-3 py-1 rounded">Đăng nhập</button>
+    <button onclick="showRegister()" class="bg-white text-blue-600 px-3 py-1 rounded">Đăng ký</button>
+    <button onclick="viewCart()">🛒 (<span id="cart-count">0</span>)</button>
+  </div>
+</header>
+
+<!-- 🔷 NAV -->
+<nav class="bg-white shadow p-3 flex justify-center gap-6">
+  <button onclick="filter('')">Tất cả</button>
+  <button onclick="filter('Văn học')">Văn học</button>
+  <button onclick="filter('Kinh tế')">Kinh tế</button>
+</nav>
+
+<!-- 🔷 MAIN -->
+<main class="p-5">
+
+  <!-- Banner -->
+  <div class="bg-blue-400 text-white text-center p-8 rounded mb-6">
+    <h2 class="text-xl font-bold">🔥 Sale 50% tất cả sách</h2>
+  </div>
+
+  <!-- Products -->
+  <div id="products" class="grid grid-cols-4 gap-5"></div>
+
+</main>
+
+<!-- 🔷 FOOTER -->
+<footer class="bg-blue-800 text-white p-5 mt-10 text-center">
+  © 2026 BookStore
+</footer>
+
+<!-- 🔷 MODAL LOGIN -->
+<div id="loginBox" class="hidden fixed top-0 left-0 w-full h-full bg-black/50 flex justify-center items-center">
+  <div class="bg-white p-5 rounded w-80">
+    <h3 class="text-lg font-bold mb-3">Đăng nhập</h3>
+    <input id="loginUser" placeholder="User" class="border w-full p-2 mb-2">
+    <input id="loginPass" type="password" placeholder="Password" class="border w-full p-2 mb-2">
+    <button onclick="login()" class="bg-blue-600 text-white w-full py-2">Login</button>
+  </div>
+</div>
+
+<!-- 🔷 MODAL REGISTER -->
+<div id="registerBox" class="hidden fixed top-0 left-0 w-full h-full bg-black/50 flex justify-center items-center">
+  <div class="bg-white p-5 rounded w-80">
+    <h3 class="text-lg font-bold mb-3">Đăng ký</h3>
+    <input id="regUser" placeholder="User" class="border w-full p-2 mb-2">
+    <input id="regPass" type="password" placeholder="Password" class="border w-full p-2 mb-2">
+    <button onclick="register()" class="bg-blue-600 text-white w-full py-2">Register</button>
+  </div>
+</div>
+
+<script>
+const API = "https://localhost:5001/api/book"; // sửa port nếu cần
+
+let books = [];
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+// LOAD BOOKS
+async function loadBooks() {
+  try {
+    const res = await axios.get(API);
+    books = res.data;
+    render(books);
+  } catch {
+    alert("❌ Không load được API");
+  }
+}
+
+// RENDER
+function render(data) {
+  const html = data.map(b => `
+    <div class="bg-white p-3 rounded shadow hover:shadow-lg">
+      <img src="${b.imageUrl || 'https://via.placeholder.com/150'}" class="w-full h-40">
+      <h3 class="font-bold">${b.title}</h3>
+      <p>${b.author}</p>
+      <p class="text-blue-600 font-bold">${b.price} đ</p>
+      <button onclick='addCart(${JSON.stringify(b)})'
+        class="bg-blue-600 text-white w-full mt-2 py-1 rounded">
+        🛒 Mua
+      </button>
+    </div>
+  `).join("");
+
+  document.getElementById("products").innerHTML = html;
+}
+
+// SEARCH
+document.getElementById("search").oninput = (e) => {
+  const val = e.target.value.toLowerCase();
+  render(books.filter(b => b.title.toLowerCase().includes(val)));
+};
+
+// FILTER
+function filter(cat) {
+  if (!cat) return render(books);
+  render(books.filter(b => b.category === cat));
+}
+
+// CART
+function addCart(book) {
+  cart.push(book);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  document.getElementById("cart-count").innerText = cart.length;
+}
+
+function viewCart() {
+  alert("🛒 Có " + cart.length + " sản phẩm");
+}
+
+// LOGIN
+function showLogin() {
+  document.getElementById("loginBox").classList.remove("hidden");
+}
+
+function showRegister() {
+  document.getElementById("registerBox").classList.remove("hidden");
+}
+
+function login() {
+  alert("Đăng nhập thành công (demo)");
+  document.getElementById("loginBox").classList.add("hidden");
+}
+
+function register() {
+  alert("Đăng ký thành công (demo)");
+  document.getElementById("registerBox").classList.add("hidden");
+}
+
+// INIT
+window.onload = () => {
+  loadBooks();
+  document.getElementById("cart-count").innerText = cart.length;
+};
+</script>
+
+</body>
+</html>

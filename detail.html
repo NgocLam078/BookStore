@@ -1,0 +1,15 @@
+<h1 id="title"></h1>
+<p id="author"></p>
+<img id="img" width="200">
+
+<script>
+const id = new URLSearchParams(window.location.search).get("id");
+
+axios.get(`https://localhost:5001/api/book/${id}`)
+.then(res => {
+  const b = res.data;
+  document.getElementById("title").innerText = b.title;
+  document.getElementById("author").innerText = b.author;
+  document.getElementById("img").src = b.imageUrl;
+});
+</script>
